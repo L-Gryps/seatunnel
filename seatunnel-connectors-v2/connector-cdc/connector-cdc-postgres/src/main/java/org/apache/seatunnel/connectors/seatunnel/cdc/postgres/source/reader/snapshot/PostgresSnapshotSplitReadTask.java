@@ -166,10 +166,26 @@ public class PostgresSnapshotSplitReadTask
         EventDispatcher.SnapshotReceiver snapshotReceiver =
                 dispatcher.getSnapshotChangeEventReceiver();
         log.debug("Snapshotting table {}", tableId);
-        TableId newTableId = new TableId(null, tableId.schema(), tableId.table());
-        createDataEventsForTable(
-                snapshotContext, snapshotReceiver, databaseSchema.tableFor(newTableId));
+        createDataEventsForTable(snapshotContext, snapshotReceiver, resolveTable(tableId));
         snapshotReceiver.completeSnapshot();
+    }
+
+    private Table resolveTable(TableId tableId) {
+        TableId withoutCatalog = new TableId(null, tableId.schema(), tableId.table());
+        Table table = databaseSchema.tableFor(withoutCatalog);
+        if (table != null) {
+            return table;
+        }
+        String catalog = tableId.catalog();
+        if (catalog == null || catalog.isEmpty()) {
+            catalog = connectorConfig.databaseName();
+        }
+        TableId withCatalog = new TableId(catalog, tableId.schema(), tableId.table());
+        table = databaseSchema.tableFor(withCatalog);
+        if (table != null) {
+            return table;
+        }
+        throw new IllegalStateException("Cannot find table schema for " + tableId);
     }
 
     /** Dispatches the data change events for the records of a single table. */
