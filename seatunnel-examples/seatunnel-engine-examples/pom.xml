@@ -93,6 +93,12 @@
 
         <dependency>
             <groupId>org.apache.seatunnel</groupId>
+            <artifactId>connector-cdc-base</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.seatunnel</groupId>
             <artifactId>seatunnel-hadoop-aws</artifactId>
             <version>${project.version}</version>
             <classifier>optional</classifier>
@@ -139,6 +145,11 @@
             <groupId>com.dameng</groupId>
             <artifactId>DmJdbcDriver18</artifactId>
             <version>8.1.3.140</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.seatunnel</groupId>
+            <artifactId>connector-iotdb-v2</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
     </dependencies>
